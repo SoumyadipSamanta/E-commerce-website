@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soumyadip Mart | AI Neural Animated E-Commerce</title>
+  <meta name="description" content="Shop top trending items across Men, Women, Boy, Electronics, Medical, and Skin Care with Indian Rupee pricing, animated AI movement, and Google Firebase integration.">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Soumyadip Mart">
+  <link rel="apple-touch-icon" href="https://img.icons8.com/3d-fluency/192/shopping-bag.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===== 1. STICKY HEADER ===== -->
+  <header class="site-header">
+    <div class="header-container">
+      <div class="brand-logo" onclick="showCatalogView()">
+        <i class="fa-solid fa-bag-shopping"></i> <span data-lang="brand">Soumyadip Mart</span>
+      </div>
+
+      <div class="header-search">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchInput" class="search-input-box" placeholder="Search products, brands..." oninput="handleSearch(this.value)">
+        <div id="searchResultsDropdown" class="search-results-dropdown"></div>
+      </div>
+
+      <div class="header-actions">
+        <span id="firebaseStatusPill" class="firebase-status-pill"><i class="fa-solid fa-fire"></i> Firebase Ready</span>
+
+        <!-- Language Toggle -->
+        <button id="langToggleBtn" class="lang-toggle-btn" onclick="cycleLang()" title="Switch Language">
+          <i class="fa-solid fa-globe"></i> <span class="lang-full" id="langLabel">EN</span>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+
+        <!-- Notification Bell -->
+        <div style="position:relative;">
+          <button class="icon-btn" onclick="toggleNotifDropdown()" title="Notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span id="notifBadge" class="badge-count">0</span>
+          </button>
+          <div id="notifDropdown" class="notif-dropdown">
+            <div class="notif-header"><span>Notifications</span><button onclick="clearNotifications()" style="font-size:0.75rem;color:var(--primary);font-weight:700;">Clear All</button></div>
+            <div id="notifList"></div>
+          </div>
+        </div>
+
+        <button class="icon-btn" onclick="openDrawer('wishlistDrawer')" title="Wishlist">
+          <i class="fa-solid fa-heart"></i>
+          <span id="wishlistBadge" class="badge-count">0</span>
+        </button>
+
+        <button class="icon-btn" onclick="openDrawer('cartDrawer')" title="Cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span id="cartBadge" class="badge-count">0</span>
+        </button>
+
+        <div id="userProfileBtn" class="user-profile-badge" onclick="handleHeaderProfileClick()">
+          <div id="userAvatar" class="avatar-circle">S</div>
+          <span id="userNameDisplay" class="username-display">Sign In</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 2. CATEGORIES NAV ===== -->
+  <nav class="category-nav-bar">
+    <div id="categoryPillsContainer" class="category-container"></div>
+  </nav>
+  <nav id="subcategoryNavBar" class="subcategory-nav-bar">
+    <div id="subcategoryPillsContainer" class="subcategory-container"></div>
+  </nav>
+
+  <!-- ===== 3. MAIN STORE CATALOG VIEW ===== -->
+  <div id="storeCatalogView">
+    <!-- HERO VIDEO BANNER -->
+    <section class="hero-banner">
+      <div class="hero-card hero-video-card">
+        <video id="heroBgVideo" class="hero-video-bg" autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80">
+          <source src="https://assets.mixkit.co/videos/preview/mixkit-fashion-model-in-a-neon-environment-42880-large.mp4" type="video/mp4">
+        </video>
+        <div class="hero-video-overlay"></div>
+        <div class="hero-content">
+          <span class="hero-tag"><i class="fa-solid fa-sparkles"></i> <span data-lang="hero-tag">AI Neural Shopping Engine</span></span>
+          <h1 class="hero-title" data-lang="hero-title">Experience Shopping in Motion</h1>
+          <p class="hero-subtitle" data-lang="hero-subtitle">Discover high-fashion apparel, smart gadgets, medical supplies, and skin care routines with interactive animated video previews and AI movement.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="hero-btn" onclick="scrollToCatalog()">Explore Catalog <i class="fa-solid fa-arrow-right"></i></button>
+            <button class="hero-btn" style="background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.4);" onclick="toggleHeroVideoSound()">
+              <i id="heroSoundIcon" class="fa-solid fa-volume-xmark"></i> Sound
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO SHOWCASE -->
+    <section class="video-showcase-section">
+      <div class="section-title-bar">
+        <h2><i class="fa-solid fa-clapperboard" style="color:var(--primary);"></i> <span data-lang="video-title">Trending Video Spotlights</span></h2>
+      </div>
+      <div class="video-grid">
+        <div class="video-card">
+          <div class="video-wrapper">
+            <video class="showcase-video" autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80">
+              <source src="https://assets.mixkit.co/videos/preview/mixkit-model-walking-on-a-catwalk-43285-large.mp4" type="video/mp4">
+            </video>
+            <span class="video-badge"><i class="fa-solid fa-fire"></i> Fashion</span>
+          </div>
+          <div class="video-card-body">
+            <h3>Luxury Apparel Collection</h3>
+            <p>Explore silk sarees, designer suits & streetwear in 4K.</p>
+            <button class="video-action-btn" onclick="selectCategory('women')">Browse Fashion</button>
+          </div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrapper">
+            <video class="showcase-video" autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80">
+              <source src="https://assets.mixkit.co/videos/preview/mixkit-hands-holding-a-smartphone-with-a-green-screen-41539-large.mp4" type="video/mp4">
+            </video>
+            <span class="video-badge" style="background:linear-gradient(135deg,#00d2d3,#00a8ff);"><i class="fa-solid fa-mobile-screen"></i> 5G Tech</span>
+          </div>
+          <div class="video-card-body">
+            <h3>Next-Gen Smart Devices</h3>
+            <p>5G Smartphones, ANC Headphones & 2K Tablets.</p>
+            <button class="video-action-btn" onclick="selectCategory('electronics')">Explore Tech</button>
+          </div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrapper">
+            <video class="showcase-video" autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80">
+              <source src="https://assets.mixkit.co/videos/preview/mixkit-woman-applying-face-cream-41551-large.mp4" type="video/mp4">
+            </video>
+            <span class="video-badge" style="background:linear-gradient(135deg,#10b981,#059669);"><i class="fa-solid fa-sparkles"></i> Skin Care</span>
+          </div>
+          <div class="video-card-body">
+            <h3>Radiance Skincare Routine</h3>
+            <p>Niacinamide & SPF 50 sunscreen gels.</p>
+            <button class="video-action-btn" onclick="selectCategory('skin-care')">View Skincare</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECENTLY VIEWED -->
+    <section id="recentlyViewedSection" class="recently-viewed-section" style="display:none;">
+      <h2><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);"></i> <span data-lang="recently-viewed">Recently Viewed</span></h2>
+      <div id="recentlyViewedGrid" class="recently-viewed-grid"></div>
+    </section>
+
+    <!-- CATALOG -->
+    <main id="catalogSection" class="main-layout">
+      <div class="catalog-header">
+        <div class="catalog-title-group">
+          <h2 id="activeCategoryHeading" data-lang="all-products">All Products</h2>
+          <span id="resultsCount" class="results-count">Showing items</span>
+        </div>
+        <div class="filter-controls">
+          <select id="sortSelect" class="sort-select" onchange="handleSortChange(this.value)">
+            <option value="featured">Sort by: Featured</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Skeleton Loading Placeholder -->
+      <div id="skeletonGrid" class="skeleton-grid">
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-text"><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line"></div></div></div>
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-text"><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line"></div></div></div>
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-text"><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line"></div></div></div>
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-text"><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line"></div></div></div>
+      </div>
+
+      <div id="productGrid" class="product-grid"></div>
+    </main>
+
+    <!-- NEWSLETTER -->
+    <section class="newsletter-section" style="margin:0 24px 32px;">
+      <div>
+        <h3><i class="fa-solid fa-envelope-open-text"></i> <span data-lang="newsletter-title">Subscribe to Our Newsletter</span></h3>
+        <p data-lang="newsletter-desc">Get exclusive deals, flash sale alerts, and new arrivals straight to your inbox!</p>
+      </div>
+      <form class="newsletter-form" onsubmit="handleNewsletterSubmit(event)">
+        <input type="email" id="newsletterEmail" placeholder="Enter your email address" required>
+        <button type="submit"><i class="fa-solid fa-paper-plane"></i> Subscribe</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- ===== 4. PRODUCT DETAIL PAGE VIEW ===== -->
+  <div id="productPageView" class="main-layout" style="display:none;padding-top:24px;">
+    <button onclick="showCatalogView()" style="margin-bottom:20px;font-weight:700;color:var(--primary);display:inline-flex;align-items:center;gap:8px;font-size:1rem;">
+      <i class="fa-solid fa-arrow-left"></i> Back to Catalog
+    </button>
+    <div id="productPageContent"></div>
+    <!-- Recommended Products -->
+    <div id="recommendedSection" style="margin-top:32px;display:none;">
+      <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:16px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary);"></i> You Might Also Like</h2>
+      <div id="recommendedGrid" class="product-grid"></div>
+    </div>
+    <!-- Reviews Section -->
+    <div id="reviewsSection" class="reviews-section" style="display:none;">
+      <h2><i class="fa-solid fa-star" style="color:var(--warning);"></i> Customer Reviews</h2>
+      <div class="review-form">
+        <div>
+          <label style="font-size:0.85rem;font-weight:600;margin-bottom:6px;display:block;">Your Rating:</label>
+          <div id="starRatingInput" class="star-rating-input">
+            <i class="fa-solid fa-star" data-star="1" onclick="setReviewRating(1)"></i>
+            <i class="fa-solid fa-star" data-star="2" onclick="setReviewRating(2)"></i>
+            <i class="fa-solid fa-star" data-star="3" onclick="setReviewRating(3)"></i>
+            <i class="fa-solid fa-star" data-star="4" onclick="setReviewRating(4)"></i>
+            <i class="fa-solid fa-star" data-star="5" onclick="setReviewRating(5)"></i>
+          </div>
+        </div>
+        <textarea id="reviewTextInput" class="review-textarea" placeholder="Share your experience with this product..."></textarea>
+        <button type="button" class="btn-primary-auth" style="max-width:200px;" onclick="submitReview()">
+          <i class="fa-solid fa-paper-plane"></i> Submit Review
+        </button>
+      </div>
+      <div id="reviewsList"></div>
+    </div>
+  </div>
+
+  <!-- ===== 5. MY ORDERS PANEL ===== -->
+  <div id="myOrdersPanel" class="orders-panel" style="display:none;">
+    <button onclick="showCatalogView()" style="margin-bottom:16px;font-weight:700;color:var(--primary);display:inline-flex;align-items:center;gap:8px;font-size:1rem;">
+      <i class="fa-solid fa-arrow-left"></i> Back to Store
+    </button>
+    <h2><i class="fa-solid fa-box" style="color:var(--primary);"></i> <span data-lang="my-orders">My Orders</span></h2>
+    <div id="ordersListContainer"></div>
+  </div>
+
+  <!-- ===== 6. ADMIN DASHBOARD ===== -->
+  <div id="adminPanel" class="admin-panel" style="display:none;">
+    <button onclick="showCatalogView()" style="margin-bottom:16px;font-weight:700;color:var(--primary);display:inline-flex;align-items:center;gap:8px;font-size:1rem;">
+      <i class="fa-solid fa-arrow-left"></i> Back to Store
+    </button>
+    <h2><i class="fa-solid fa-gauge-high" style="color:var(--primary);"></i> Admin Dashboard</h2>
+    <div id="adminStatsGrid" class="admin-stats-grid"></div>
+    <div id="adminChartContainer" class="admin-chart-container">
+      <h3><i class="fa-solid fa-chart-column"></i> Sales by Category</h3>
+      <div id="adminBarChart" class="admin-bar-chart"></div>
+    </div>
+    <div class="admin-table-container" style="margin-top:24px;">
+      <h3 style="margin-bottom:12px;font-size:1.1rem;"><i class="fa-solid fa-table-list"></i> Product Inventory</h3>
+      <table class="admin-table">
+        <thead><tr><th>Image</th><th>Product</th><th>Category</th><th>Price</th><th>Rating</th><th>Actions</th></tr></thead>
+        <tbody id="adminProductTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== 7. AUTH OVERLAY WITH CAPTCHA ===== -->
+  <div id="authOverlay" class="auth-overlay">
+    <canvas id="aiMovementCanvas" class="ai-movement-canvas"></canvas>
+    <div class="auth-bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="auth-card ai-glass-card">
+      <div class="ai-avatar-container">
+        <div class="ai-avatar-orb">
+          <div class="ai-core-pulse"></div>
+          <div class="ai-ring ring-1"></div>
+          <div class="ai-ring ring-2"></div>
+          <i class="fa-solid fa-brain ai-brain-icon"></i>
+        </div>
+        <div class="ai-welcome-ticker">
+          <i class="fa-solid fa-sparkles" style="color:#00f2fe;"></i>
+          <span id="aiTypingText">Register or Sign In to unlock store...</span>
+        </div>
+      </div>
+      <div class="auth-header">
+        <div class="auth-brand-logo"><i class="fa-solid fa-bag-shopping"></i> Soumyadip Mart</div>
+        <p class="auth-subtitle" style="color:#00f2fe;font-weight:700;">🔒 Account & Security Verification Required</p>
+      </div>
+      <div class="auth-tabs">
+        <button id="tabRegisterBtn" type="button" class="auth-tab-btn active" onclick="switchAuthTab('register')">1. Create Account</button>
+        <button id="tabLoginBtn" type="button" class="auth-tab-btn" onclick="switchAuthTab('login')">2. Sign In</button>
+      </div>
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="auth-form-group"><label><i class="fa-solid fa-user"></i> Full Name</label><div class="input-wrapper"><i class="fa-solid fa-user-tag"></i><input type="text" id="regName" placeholder="e.g., Soumyadip Samanta" required></div></div>
+        <div class="auth-form-group"><label><i class="fa-solid fa-phone"></i> Phone</label><div class="input-wrapper"><i class="fa-solid fa-mobile-screen-button"></i><input type="tel" id="regPhone" placeholder="+91 78650 82103"></div></div>
+        <div class="auth-form-group"><label><i class="fa-solid fa-envelope"></i> Email (Required)</label><div class="input-wrapper"><i class="fa-solid fa-at"></i><input type="email" id="regEmail" placeholder="sousamanta01@gmail.com" required></div></div>
+        <div class="auth-form-group"><label><i class="fa-solid fa-lock"></i> Password (Required)</label><div class="input-wrapper"><i class="fa-solid fa-shield-halved"></i><input type="password" id="regPassword" placeholder="Create secret password" required></div></div>
+        <button type="submit" class="btn-primary-auth ai-btn-glow"><i class="fa-solid fa-user-plus"></i> Register Account & Proceed</button>
+        <p style="text-align:center;margin-top:10px;font-size:.88rem;color:var(--text-muted);">Already have an account? <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color:#00f2fe;font-weight:700;text-decoration:underline;">Sign In here</a></p>
+      </form>
+      <!-- Login Form with CAPTCHA -->
+      <form id="loginForm" style="display:none;" onsubmit="handleLogin(event)">
+        <div class="auth-form-group"><label><i class="fa-solid fa-envelope"></i> Registered Email</label><div class="input-wrapper"><i class="fa-solid fa-at"></i><input type="email" id="loginEmail" placeholder="sousamanta01@gmail.com" required></div></div>
+        <div class="auth-form-group"><label><i class="fa-solid fa-lock"></i> Password</label><div class="input-wrapper"><i class="fa-solid fa-key"></i><input type="password" id="loginPassword" placeholder="Enter account password" required></div></div>
+        <div class="auth-form-group">
+          <label><i class="fa-solid fa-shield-cat" style="color:#00f2fe;"></i> Security CAPTCHA</label>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;">
+            <div id="captchaBox" class="captcha-box">ABC123</div>
+            <button type="button" onclick="generateCaptcha()" class="btn-refresh-captcha" title="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+          <div class="input-wrapper"><i class="fa-solid fa-shield-halved"></i><input type="text" id="captchaInput" placeholder="Type CAPTCHA code" required autocomplete="off" style="text-transform:uppercase;"></div>
+        </div>
+        <button type="submit" class="btn-primary-auth ai-btn-glow"><i class="fa-solid fa-right-to-bracket"></i> Verify & Sign In</button>
+        <p style="text-align:center;margin-top:10px;font-size:.88rem;color:var(--text-muted);">No account? <a href="javascript:void(0)" onclick="switchAuthTab('register')" style="color:#00f2fe;font-weight:700;text-decoration:underline;">Register first</a></p>
+      </form>
+      <div style="margin-top:16px;">
+        <button type="button" onclick="oneClickQuickRegister()" style="width:100%;padding:12px;background:linear-gradient(135deg,#10b981,#059669);color:white;font-weight:700;border-radius:var(--radius-sm);border:none;font-size:.95rem;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,.3);">
+          <i class="fa-solid fa-bolt"></i> ⚡ 1-Click Auto Register & Unlock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 8. CHECKOUT MODAL ===== -->
+  <div id="checkoutModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header"><h3><i class="fa-solid fa-bag-shopping"></i> Complete Your Purchase</h3><button class="close-drawer-btn" onclick="closeModal('checkoutModal')"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <div id="checkoutSummaryBox" style="background:var(--bg-secondary);padding:14px;border-radius:var(--radius-sm);margin-bottom:14px;"></div>
+        <!-- Coupon Code Section -->
+        <div class="coupon-section">
+          <input type="text" id="couponInput" placeholder="Enter Promo Code (e.g. WELCOME10)">
+          <button type="button" onclick="applyCoupon()"><i class="fa-solid fa-ticket"></i> Apply</button>
+        </div>
+        <div id="couponResult"></div>
+        <form onsubmit="handlePlaceOrder(event)">
+          <h4 style="margin-bottom:10px;"><i class="fa-solid fa-truck-fast"></i> Shipping Address</h4>
+          <div class="auth-form-group"><input type="text" id="shipAddress" placeholder="Full Street Address" required style="width:100%;padding:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:6px;color:var(--text-main);"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+            <input type="text" id="shipCity" placeholder="City" required style="padding:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:6px;color:var(--text-main);">
+            <input type="text" id="shipPincode" placeholder="Pincode" required style="padding:10px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:6px;color:var(--text-main);">
+          </div>
+          <h4 style="margin-bottom:10px;"><i class="fa-solid fa-credit-card"></i> Payment (INR ₹)</h4>
+          <div class="payment-options-grid">
+            <div class="payment-option-card selected" onclick="selectPaymentMethod(this,'UPI')"><i class="fa-solid fa-qrcode" style="font-size:1.4rem;color:var(--primary);"></i><div><strong>UPI / GPay</strong><div style="font-size:.75rem;color:var(--text-muted);">Instant zero fee</div></div></div>
+            <div class="payment-option-card" onclick="selectPaymentMethod(this,'Card')"><i class="fa-solid fa-credit-card" style="font-size:1.4rem;color:var(--primary);"></i><div><strong>Card</strong><div style="font-size:.75rem;color:var(--text-muted);">Visa, MasterCard</div></div></div>
+            <div class="payment-option-card" onclick="selectPaymentMethod(this,'NetBanking')"><i class="fa-solid fa-building-columns" style="font-size:1.4rem;color:var(--primary);"></i><div><strong>Net Banking</strong><div style="font-size:.75rem;color:var(--text-muted);">All Banks</div></div></div>
+            <div class="payment-option-card" onclick="selectPaymentMethod(this,'COD')"><i class="fa-solid fa-hand-holding-dollar" style="font-size:1.4rem;color:var(--primary);"></i><div><strong>COD</strong><div style="font-size:.75rem;color:var(--text-muted);">Pay on arrival</div></div></div>
+          </div>
+          <button type="submit" class="btn-primary-auth" style="margin-top:14px;"><i class="fa-solid fa-lock"></i> Pay Now & Place Order</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER SUCCESS MODAL -->
+  <div id="orderSuccessModal" class="modal-overlay">
+    <div class="modal-box" style="text-align:center;padding:36px 24px;">
+      <i class="fa-solid fa-circle-check" style="font-size:4rem;color:var(--success);margin-bottom:16px;"></i>
+      <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:8px;">Order Confirmed!</h2>
+      <p style="color:var(--text-muted);margin-bottom:20px;">Thank you for shopping with Soumyadip Mart.</p>
+      <div id="orderSuccessDetails" style="background:var(--bg-secondary);padding:16px;border-radius:var(--radius-md);margin-bottom:24px;text-align:left;"></div>
+      <button class="btn-checkout" onclick="closeModal('orderSuccessModal');showCatalogView();">Continue Shopping</button>
+    </div>
+  </div>
+
+  <!-- ===== 9. DRAWERS ===== -->
+  <div id="drawerBackdrop" class="drawer-overlay" onclick="closeAllDrawers()"></div>
+  <div id="cartDrawer" class="side-drawer">
+    <div class="drawer-header"><h3><i class="fa-solid fa-cart-shopping"></i> Cart</h3><button class="close-drawer-btn" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div id="cartDrawerContent" class="drawer-content"></div>
+    <div class="drawer-footer">
+      <div class="summary-row"><span>Total:</span><span id="cartTotalDisplay" style="color:var(--primary);">₹0</span></div>
+      <button class="btn-checkout" onclick="proceedCartToCheckout()">Proceed to Checkout <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </div>
+  <div id="wishlistDrawer" class="side-drawer">
+    <div class="drawer-header"><h3><i class="fa-solid fa-heart" style="color:var(--accent);"></i> Wishlist</h3><button class="close-drawer-btn" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div id="wishlistDrawerContent" class="drawer-content"></div>
+  </div>
+
+  <!-- ===== 10. CHATBOT ===== -->
+  <button class="chatbot-trigger-btn" id="chatbotTrigger" onclick="toggleChatbot()" title="Chat with Soumyadip AI">
+    <div class="chatbot-trigger-inner">
+      <i class="fa-solid fa-robot"></i>
+      <span class="chat-pulse-dot"></span>
+    </div>
+    <div class="chatbot-trigger-tooltip">Chat with us!</div>
+  </button>
+
+  <div id="chatbotWindow" class="chatbot-window">
+    <!-- Premium Header -->
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="chat-avatar-wrapper">
+          <div class="chat-avatar-ring">
+            <div class="chat-avatar-img">S</div>
+          </div>
+          <span class="chat-status-dot"></span>
+        </div>
+        <div>
+          <strong class="chat-header-name">Soumyadip AI</strong>
+          <div class="chat-header-status">
+            <span class="chat-status-text" id="chatStatusText">● Online — Ready to help</span>
+          </div>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button onclick="toggleApiKeyInput()" class="chat-header-btn" title="API Key"><i class="fa-solid fa-key"></i></button>
+        <button onclick="clearChatHistory()" class="chat-header-btn" title="Clear Chat"><i class="fa-solid fa-trash-can"></i></button>
+        <button onclick="minimizeChatbot()" class="chat-header-btn" title="Minimize"><i class="fa-solid fa-minus"></i></button>
+        <button onclick="toggleChatbot()" class="chat-header-btn chat-close-btn" title="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <!-- API Key Drawer -->
+    <div id="apiKeySection" class="api-key-drawer" style="display:none;">
+      <div class="api-key-label"><i class="fa-solid fa-shield-halved"></i> Gemini API Key (optional):</div>
+      <div class="api-key-row">
+        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="api-key-input">
+        <button onclick="saveApiKey()" class="api-key-save-btn">Save</button>
+      </div>
+    </div>
+
+    <!-- Welcome Card (shown initially) -->
+    <div id="chatWelcomeCard" class="chat-welcome-card">
+      <div class="chat-welcome-avatar">
+        <div class="chat-welcome-orb">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+      </div>
+      <h3 class="chat-welcome-title">Hi, I'm Soumyadip AI 👋</h3>
+      <p class="chat-welcome-desc">Your personal shopping assistant. Ask me anything about products, deals, orders, or recommendations!</p>
+      <div class="chat-welcome-starters">
+        <button class="chat-starter-btn" onclick="sendQuickChip('What are your best deals today?')"><i class="fa-solid fa-fire"></i> Best Deals</button>
+        <button class="chat-starter-btn" onclick="sendQuickChip('Recommend me a good phone under ₹30000')"><i class="fa-solid fa-mobile-screen"></i> Phone Picks</button>
+        <button class="chat-starter-btn" onclick="sendQuickChip('What skin care products do you have?')"><i class="fa-solid fa-sparkles"></i> Skin Care</button>
+        <button class="chat-starter-btn" onclick="sendQuickChip('Show me trending fashion items')"><i class="fa-solid fa-shirt"></i> Fashion</button>
+        <button class="chat-starter-btn" onclick="sendQuickChip('How do I track my order?')"><i class="fa-solid fa-truck-fast"></i> Track Order</button>
+        <button class="chat-starter-btn" onclick="sendQuickChip('Tell me about Soumyadip Mart')"><i class="fa-solid fa-store"></i> About Us</button>
+      </div>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <div id="chatMessages" class="chat-messages-area" style="display:none;">
+      <div class="chat-date-divider"><span>Today</span></div>
+    </div>
+
+    <!-- Typing Indicator (hidden by default) -->
+    <div id="chatTypingIndicator" class="chat-typing-indicator" style="display:none;">
+      <div class="chat-typing-avatar">S</div>
+      <div class="chat-typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Quick Chips -->
+    <div class="quick-chips-container" id="quickChipsContainer">
+      <button class="chip-btn" onclick="sendQuickChip('⚡ Top Electronics')"><i class="fa-solid fa-bolt"></i> Electronics</button>
+      <button class="chip-btn" onclick="sendQuickChip('✨ Best Skin Care')"><i class="fa-solid fa-sparkles"></i> Skin Care</button>
+      <button class="chip-btn" onclick="sendQuickChip('🔥 Sale Offers')"><i class="fa-solid fa-tag"></i> Sales</button>
+      <button class="chip-btn" onclick="sendQuickChip('👗 Women Fashion')"><i class="fa-solid fa-bag-shopping"></i> Women</button>
+      <button class="chip-btn" onclick="sendQuickChip('💊 Medical Supplies')"><i class="fa-solid fa-capsules"></i> Medical</button>
+    </div>
+
+    <!-- Chat Input -->
+    <div class="chat-input-row">
+      <div class="chat-input-wrapper">
+        <input type="text" id="chatInput" class="chat-input-box" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChatMessage()" maxlength="500">
+        <span class="chat-char-count" id="chatCharCount"></span>
+      </div>
+      <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()" title="Send">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+
+    <!-- Footer branding -->
+    <div class="chat-footer-brand">
+      <i class="fa-solid fa-shield-halved"></i> Powered by Soumyadip Mart AI
+    </div>
+  </div>
+
+  <!-- ===== 11. BACK TO TOP ===== -->
+  <button id="backToTopBtn" class="back-to-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to Top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- ===== 12. FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <div class="brand-logo" style="margin-bottom:12px;"><i class="fa-solid fa-bag-shopping"></i> Soumyadip Mart</div>
+        <p style="color:var(--text-muted);font-size:.9rem;line-height:1.6;" data-lang="footer-desc">Your premier online destination for fashion, technology, healthcare, and beauty. Powered by Firebase & AI.</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-lang="footer-categories">Top Categories</h4>
+        <ul class="footer-links-list">
+          <li><a href="#" onclick="selectCategory('men');showCatalogView();">Men's Fashion</a></li>
+          <li><a href="#" onclick="selectCategory('women');showCatalogView();">Women's Collection</a></li>
+          <li><a href="#" onclick="selectCategory('electronics');showCatalogView();">Smart Electronics</a></li>
+          <li><a href="#" onclick="selectCategory('medical');showCatalogView();">Medical Supplies</a></li>
+          <li><a href="#" onclick="selectCategory('skin-care');showCatalogView();">Skin Care</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-lang="footer-contact">Contact Developer</h4>
+        <div class="footer-contact-info">
+          <p><i class="fa-solid fa-user" style="color:var(--primary);"></i> <span>Soumyadip (Owner)</span></p>
+          <p><i class="fa-solid fa-phone" style="color:var(--primary);"></i> <span>+91 78650 82103</span></p>
+          <p><i class="fa-solid fa-envelope" style="color:var(--primary);"></i> <span>sousamanta01@gmail.com</span></p>
+          <p><i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> <span>India</span></p>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Connect & Socials</h4>
+        <div class="footer-social-icons">
+          <a href="https://www.linkedin.com/in/soumyadip-samanta-99a515268/" target="_blank" class="social-icon-link"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="https://github.com/SoumyadipSamanta" target="_blank" class="social-icon-link"><i class="fa-brands fa-github"></i></a>
+          <a href="https://www.instagram.com/programmer_soumya.py/?hl=en" target="_blank" class="social-icon-link"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://www.facebook.com/soumyadip.samanta.7739/" target="_blank" class="social-icon-link"><i class="fa-brands fa-facebook-f"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>&copy; 2026 Soumyadip Mart. All rights reserved.</div>
+      <div>Powered by <i class="fa-solid fa-fire" style="color:#f59e0b;"></i> Firebase</div>
+    </div>
+  </footer>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="firebase-config.js"></script>
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
